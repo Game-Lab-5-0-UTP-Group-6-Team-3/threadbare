@@ -20,17 +20,33 @@ extends Node2D
 ## throws. A swipe shorter than [constant SWIPE_MIN_DISTANCE], like a tap, doesn't
 ## aim or throw.
 ## [br][br]
+## If [member player_controlled] is false, the input is ignored. Call
+## [method aim_at] and [method throw_once] instead.
+## [br][br]
 ## Aiming is effectively rotating the [member ray_cast_2d].
 ## [br][br]
 ## Visually it displays the [member sprite_2d] texture pointing in the
 ## ray's direction.
 ## The arrow is semitransparent when the ray doesn't hit anything.
 ## [br][br]
-## The [b]hook_listener[/b] group is notified by this control when throwing
-## about the outcome of the throw: if an area was hooked, if it hit a wall
-## or if it hit the air (hit nothing).
-## The [b]hook_listener[/b] group is also notified when the control releases an
-## area previously hooked.
+## The outcome of a throw is emitted as a signal: [signal hooked] if an area was
+## hooked, [signal hit_wall] if it hit a wall, or [signal hit_air] if it hit
+## nothing. [signal released] is emitted when the control releases an area
+## previously hooked.
+
+## Emitted when a throw hooks [param area]. [param is_loop] is true if the area
+## is a connection that already has a string going out from it.
+signal hooked(area: HookableArea, is_loop: bool)
+
+## Emitted when a throw hits a wall at [param wall_point].
+signal hit_wall(wall_point: Vector2)
+
+## Emitted when a throw hits nothing. [param air_point] is where the string
+## ends.
+signal hit_air(air_point: Vector2)
+
+## Emitted when the control releases [param area], which it had hooked.
+signal released(area: HookableArea)
 
 ## The control state.
 enum State {
@@ -71,6 +87,12 @@ const SWIPE_MIN_DISTANCE: float = 40.0
 
 ## The are currently hooked by this control.
 var hooked_to: HookableArea
+
+## If false, this control ignores the input, and it's controlled by calling
+## [method aim_at] and [method throw_once]. [PlayerHook] sets it on its own
+## control, and on the control of each connection that its string goes through.
+var player_controlled: bool = true:
+	set = _set_player_controlled
 
 ## True if the throw action is currently pressed.
 var pressing_throw_action: bool = false
@@ -124,7 +146,7 @@ func _unhandled_input(_event: InputEvent) -> void:
 		if _event.device == InputEvent.DEVICE_ID_EMULATION:
 			return
 		if not Settings.keyboard_only:
-			_aim_at(get_global_mouse_position())
+			aim_at(get_global_mouse_position())
 		return
 
 	# When aiming with keyboard, do not change the hook angle immediately if one of these actions
@@ -165,7 +187,9 @@ func _handle_touch(event: InputEvent) -> void:
 		if event.index == _touch_index:
 			_aim_with_swipe(event.position)
 	elif event.pressed:
-		if _touch_index != -1:
+		# A press from the finger being followed means its release was missed,
+		# for example because a dialogue handled it. Follow it again.
+		if _touch_index != -1 and event.index != _touch_index:
 			return
 		_touch_index = event.index
 		_touch_start_position = event.position
@@ -196,7 +220,8 @@ func _aims_with_actions() -> bool:
 	return Settings.keyboard_only or InputHelper.device != InputHelper.DEVICE_KEYBOARD
 
 
-func _aim_at(target: Vector2) -> void:
+## Aim towards [param target], in global coordinates.
+func aim_at(target: Vector2) -> void:
 	var axis := target - global_position
 	if not axis.is_zero_approx():
 		_hook_angle = axis.angle()
@@ -234,19 +259,34 @@ func _throw() -> void:
 				state = State.DISABLED
 			else:
 				state = State.AIMING_PAUSED
-			get_tree().call_group(&"hook_listener", &"hooked", hooked_to, is_loop)
+			hooked.emit(hooked_to, is_loop)
 		else:
 			release()
 			var wall_point := ray_cast_2d.get_collision_point()
-			get_tree().call_group(&"hook_listener", &"hit_wall", wall_point)
+			hit_wall.emit(wall_point)
 			throw_failed_while_pressing = true
 			state = State.AIMING_PAUSED
 	else:
 		release()
 		var air_point := global_position + Vector2(string_length, 0).rotated(_get_hook_angle())
-		get_tree().call_group(&"hook_listener", &"hit_air", air_point)
+		hit_air.emit(air_point)
 		throw_failed_while_pressing = true
 		state = State.AIMING_PAUSED
+
+
+## Throw once in the direction aimed, as if the throw action was pressed and
+## released. Returns false without throwing if this control isn't aiming, or
+## already hooked an area.
+func throw_once() -> bool:
+	if state != State.AIMING or hooked_to:
+		return false
+	# The aim may have changed this frame, so update the ray now.
+	global_rotation = _get_hook_angle()
+	ray_cast_2d.force_raycast_update()
+	_update_pointing_at_area()
+	_throw()
+	throw_failed_while_pressing = false
+	return true
 
 
 ## If an area is hooked, disconnect it.
@@ -254,7 +294,7 @@ func release() -> void:
 	if hooked_to:
 		if hooked_to.hook_control:
 			hooked_to.hook_control.exclude_areas.erase(hook_area)
-		get_tree().call_group(&"hook_listener", &"released", hooked_to)
+		released.emit(hooked_to)
 		hooked_to = null
 
 
@@ -287,11 +327,8 @@ func _set_state(new_state: State) -> void:
 	match state:
 		State.DISABLED:
 			rotation = 0
-			pressing_throw_action = false
-			throw_failed_while_pressing = false
-			# A disabled control doesn't get the touch release.
-			_touch_index = -1
-			_touch_throw_requested = false
+			# A disabled control doesn't get the releases.
+			_forget_held_input()
 			clear_pointing_at_area()
 		State.AIMING_PAUSED:
 			clear_pointing_at_area()
@@ -299,8 +336,38 @@ func _set_state(new_state: State) -> void:
 		sprite_2d.visible = state != State.DISABLED
 	if ray_cast_2d:
 		ray_cast_2d.enabled = state != State.DISABLED
-	set_process_unhandled_input(state != State.DISABLED)
+	_update_input_processing()
 	_update_mouse_hold()
+
+
+func _set_player_controlled(new_value: bool) -> void:
+	player_controlled = new_value
+	if not player_controlled:
+		_forget_held_input()
+	if not is_node_ready():
+		return
+	_update_input_processing()
+	_update_mouse_hold()
+
+
+## Forget the throw action and the finger being held. Call it when the control
+## stops getting input, since it won't get their releases.
+func _forget_held_input() -> void:
+	pressing_throw_action = false
+	throw_failed_while_pressing = false
+	_touch_index = -1
+	_touch_throw_requested = false
+
+
+func _notification(what: int) -> void:
+	# When the game pauses, or the control is disabled through its process mode,
+	# the releases go elsewhere.
+	if what == NOTIFICATION_PAUSED:
+		_forget_held_input()
+
+
+func _update_input_processing() -> void:
+	set_process_unhandled_input(state != State.DISABLED and player_controlled)
 
 
 func _ready() -> void:
@@ -324,15 +391,17 @@ func _exit_tree() -> void:
 
 
 ## Hold the [MouseManager] while aiming with the mouse, which is when this
-## control is visible and not disabled, and [member Settings.keyboard_only] is
-## off. This way the crosshair cursor shows when moving the mouse to aim.
+## control is visible, not disabled and [member player_controlled], and
+## [member Settings.keyboard_only] is off. This way the crosshair cursor shows
+## when moving the mouse to aim.
 func _update_mouse_hold() -> void:
 	# Keep holding during State.AIMING_PAUSED too, not only State.AIMING. After a
 	# throw, the player may want to move the mouse to the next target while the
 	# string is out. Releasing would hide the crosshair right away and keep it
 	# hidden until aiming resumes, so the player couldn't see where the mouse is.
 	var should_hold := (
-		is_visible_in_tree() and state != State.DISABLED and not Settings.keyboard_only
+		is_visible_in_tree() and state != State.DISABLED
+		and player_controlled and not Settings.keyboard_only
 	)
 	if should_hold == _holding_mouse:
 		return
@@ -346,7 +415,14 @@ func _update_mouse_hold() -> void:
 func _process(_delta: float) -> void:
 	if state == State.DISABLED:
 		return
-	rotation = _get_hook_angle()
+	# Another node may have handled the release of the throw action, like a
+	# dialogue that started while it was held.
+	if pressing_throw_action and not Input.is_action_pressed(&"throw"):
+		pressing_throw_action = false
+		throw_failed_while_pressing = false
+	# The angle is global, so set the global rotation. Otherwise it would point
+	# the other way in a mirrored parent, like a character with a negative scale.
+	global_rotation = _get_hook_angle()
 	var touch_throw := _touch_throw_requested
 	_touch_throw_requested = false
 	if touch_throw:
@@ -371,5 +447,5 @@ func _process(_delta: float) -> void:
 
 
 func _on_d_pad_timer_timeout() -> void:
-	if _aims_with_actions():
+	if player_controlled and _aims_with_actions():
 		_update_hook_angle()

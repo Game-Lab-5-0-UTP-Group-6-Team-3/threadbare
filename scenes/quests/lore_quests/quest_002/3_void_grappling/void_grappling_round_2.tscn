@@ -13,10 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://iu2q66clupc6" path="res://scenes/game_elements/characters/player/player.tscn" id="11_ikk66"]
 [ext_resource type="SpriteFrames" uid="uid://dtoylirwywk0j" path="res://scenes/game_elements/characters/components/sprite_frames/storyweaver_blue.tres" id="12_80kqf"]
 [ext_resource type="PackedScene" uid="uid://dohb701lxbe5s" path="res://scenes/game_elements/props/hookable_needle/hookable_needle.tscn" id="13_6fnam"]
-[ext_resource type="Script" uid="uid://bhexx6mj1xv3q" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd" id="13_hxopk"]
-[ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="13_lg1kl"]
 [ext_resource type="PackedScene" uid="uid://evb46lm6ssu2" path="res://scenes/game_elements/props/hookable_pin/hookable_pin.tscn" id="14_4tdqi"]
-[ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="14_lg1kl"]
 [ext_resource type="PackedScene" uid="uid://dmevaymmt6wco" path="res://scenes/game_elements/props/powerup/powerup.tscn" id="16_bkul7"]
 [ext_resource type="SpriteFrames" uid="uid://cfgahyntmtfgu" path="res://scenes/game_elements/props/powerup/components/powerup_thread.tres" id="17_jr6vd"]
 [ext_resource type="PackedScene" uid="uid://dv4f232y8w8dv" path="res://scenes/game_elements/props/decoration/water_rock/water_rock.tscn" id="20_q1v2m"]
@@ -32,15 +29,10 @@
 [ext_resource type="SpriteFrames" uid="uid://k4jucjwkxxhc" path="res://scenes/game_elements/props/decoration/bush/components/bush_spriteframes_purple_small.tres" id="28_hxopk"]
 [ext_resource type="PackedScene" uid="uid://0ull24fvmhwk" path="res://scenes/game_elements/props/teleporter/teleporter.tscn" id="30_jr6vd"]
 [ext_resource type="PackedScene" uid="uid://dua6mynlw2ptw" path="res://scenes/game_elements/props/checkpoint/checkpoint.tscn" id="31_7xn87"]
+[ext_resource type="Script" uid="uid://leetrshsmb6e" path="res://scenes/game_logic/camera2d_behaviors/camera_limits_behavior.gd" id="camera_limits_behavior"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_grfk2"]
 size = Vector2(246, 549)
-
-[sub_resource type="Resource" id="Resource_7xn87"]
-script = ExtResource("14_lg1kl")
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_wgn4u"]
-radius = 101.0
 
 [sub_resource type="Resource" id="Resource_c2723"]
 script = ExtResource("24_6afks")
@@ -58,9 +50,6 @@ _data = {
 "points": PackedVector2Array(0, 0, 30, -30, -20.273438, -36.94271, -30, -30, 30, 30, 95.05994, -8.109375, 30, -30, -30, 30, 116.68494, 96.41148, 30, 30, -30, -30, 8.559906, 78.39064, -30, 30, 0, 0, -20.273438, -36.94271)
 }
 point_count = 5
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_johb0"]
-radius = 64.0
 
 [sub_resource type="Resource" id="Resource_vbdam"]
 script = ExtResource("24_6afks")
@@ -163,53 +152,24 @@ sprite_frames = ExtResource("12_80kqf")
 
 [node name="Camera2D" type="Camera2D" parent="OnTheGround/Player" unique_id=430310865]
 physics_interpolation_mode = 1
-top_level = true
-position = Vector2(640, 428)
 limit_left = 0
 limit_top = -320
 limit_right = 5120
 limit_bottom = 3008
+position_smoothing_enabled = true
 editor_draw_limits = true
 
-[node name="PhantomCameraHost" type="Node" parent="OnTheGround/Player/Camera2D" unique_id=1821023031]
-process_priority = 300
-process_physics_priority = 300
-script = ExtResource("13_lg1kl")
-metadata/_custom_type_script = "uid://bd046eokvcnu2"
-
-[node name="PhantomCamera2D" type="Node2D" parent="OnTheGround/Player" unique_id=1096245283 node_paths=PackedStringArray("follow_target")]
-top_level = true
-position = Vector2(68, 428)
-script = ExtResource("13_hxopk")
-priority = 10
-follow_mode = 2
-follow_target = NodePath("..")
-tween_resource = SubResource("Resource_7xn87")
-tween_on_load = false
-follow_damping = true
-draw_limits = true
-limit_left = 0
-limit_top = -320
-limit_right = 5120
-limit_bottom = 3008
-limit_target = NodePath("../../../TileMapLayers/Void")
-metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
+[node name="CameraLimitsBehavior" type="Node" parent="OnTheGround/Player/Camera2D" unique_id=336602738 node_paths=PackedStringArray("tile_map_layer")]
+script = ExtResource("camera_limits_behavior")
+tile_map_layer = NodePath("../../../../TileMapLayers/Void")
 
 [node name="VoidPatrolling" parent="OnTheGround" unique_id=1622889110 node_paths=PackedStringArray("void_layer", "idle_patrol_path") instance=ExtResource("23_l07ag")]
 position = Vector2(960, 256)
 void_layer = NodePath("../../TileMapLayers/Void")
 idle_patrol_path = NodePath("../VoidPatrollingPatrolPath")
-
-[node name="CollisionShape2D" parent="OnTheGround/VoidPatrolling/PlayerCaptureArea" parent_id_path=PackedInt32Array(1622889110, 671456187) index="0" unique_id=1513769273]
-shape = SubResource("CircleShape2D_wgn4u")
-
-[node name="PathWalkBehavior" parent="OnTheGround/VoidPatrolling" index="3" unique_id=1511224206 node_paths=PackedStringArray("walking_path")]
-speeds = SubResource("Resource_c2723")
-walking_path = NodePath("../../VoidPatrollingPatrolPath")
-
-[node name="NavigationFollowWalkBehavior" parent="OnTheGround/VoidPatrolling" index="4" unique_id=804245903]
-speeds = SubResource("Resource_s33ip")
-running_distance = 384.0
+patrol_speeds = SubResource("Resource_c2723")
+chase_speeds = SubResource("Resource_s33ip")
+chase_running_distance = 384.0
 
 [node name="VoidPatrollingPatrolPath" type="Path2D" parent="OnTheGround" unique_id=968628102]
 position = Vector2(1005, 338)
@@ -222,17 +182,10 @@ unique_name_in_owner = true
 position = Vector2(1911, 773)
 void_layer = NodePath("../../TileMapLayers/Void")
 idle_patrol_path = NodePath("../VoidChasingPatrolPath")
-
-[node name="CollisionShape2D" parent="OnTheGround/VoidChasing/PlayerCaptureArea" parent_id_path=PackedInt32Array(1860354403, 671456187) index="0" unique_id=1513769273]
-shape = SubResource("CircleShape2D_johb0")
-
-[node name="PathWalkBehavior" parent="OnTheGround/VoidChasing" index="3" unique_id=1511224206 node_paths=PackedStringArray("walking_path")]
-speeds = SubResource("Resource_vbdam")
-walking_path = NodePath("../../VoidChasingPatrolPath")
-
-[node name="NavigationFollowWalkBehavior" parent="OnTheGround/VoidChasing" index="4" unique_id=804245903]
-speeds = SubResource("Resource_q1v2m")
-running_distance = 384.0
+capture_radius = 64.0
+patrol_speeds = SubResource("Resource_vbdam")
+chase_speeds = SubResource("Resource_q1v2m")
+chase_running_distance = 384.0
 
 [node name="VoidChasingPatrolPath" type="Path2D" parent="OnTheGround" unique_id=682274347]
 position = Vector2(2288, 752)
@@ -687,6 +640,3 @@ shape = SubResource("RectangleShape2D_rk3po")
 
 [connection signal="body_entered" from="EnemyDefeatTrigger" to="OnTheGround/VoidChasing" method="defeat" unbinds=1]
 [connection signal="collected" from="OnTheGround/LongerThreadPowerup" to="." method="_on_longer_thread_powerup_collected"]
-
-[editable path="OnTheGround/VoidPatrolling"]
-[editable path="OnTheGround/VoidChasing"]

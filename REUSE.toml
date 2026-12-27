@@ -50,11 +50,6 @@ SPDX-FileCopyrightText = "2022-present Nathan Hoad"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = "addons/phantom_camera/**"
-SPDX-FileCopyrightText = "2022-present Marcus Skov"
-SPDX-License-Identifier = "MIT"
-
-[[annotations]]
 path = [
 	"assets/third_party/tiny-swords/**/*.png",
 	"assets/third_party/tiny-swords/**/*.aseprite",
@@ -70,6 +65,7 @@ path = [
 	"assets/first_party/**/*.ogv",
 	"assets/first_party/**/*.piskel",
 	"assets/first_party/**/*.png",
+	"assets/first_party/**/*.sheets.json",
 	"assets/first_party/**/*.svg",
 	"assets/first_party/**/*.wav",
 	"scenes/**/*.aseprite",
@@ -78,6 +74,7 @@ path = [
 	"scenes/**/*.ogv",
 	"scenes/**/*.piskel",
 	"scenes/**/*.png",
+	"scenes/**/*.sheets.json",
 	"scenes/**/*.svg",
 	"scenes/**/*.wav",
 ]

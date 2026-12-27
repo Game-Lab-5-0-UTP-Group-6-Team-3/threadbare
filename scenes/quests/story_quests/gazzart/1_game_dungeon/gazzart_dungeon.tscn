@@ -1,7 +1,7 @@
-[gd_scene load_steps=82 format=4 uid="uid://c0giyok16atdu"]
+[gd_scene format=4 uid="uid://c0giyok16atdu"]
 
 [ext_resource type="Script" uid="uid://dnp0tjloec2d7" path="res://scenes/game_logic/stealth_game_logic.gd" id="1_csdfc"]
-[ext_resource type="TileSet" uid="uid://07fq3rspk8ia" path="res://scenes/tileset.tres" id="2_j7k6m"]
+[ext_resource type="TileSet" uid="uid://ux2sril2fojw" path="res://scenes/quests/story_quests/gazzart/tileset.tres" id="2_j7k6m"]
 [ext_resource type="Texture2D" uid="uid://ddxakjtgamrjj" path="res://assets/third_party/tiny-swords/Resources/Resources/W_Idle.png" id="3_l5hk4"]
 [ext_resource type="Texture2D" uid="uid://c1h1k62s08n7b" path="res://scenes/quests/story_quests/gazzart/1_game_dungeon/stealth_components/cells.png" id="3_w764u"]
 [ext_resource type="Texture2D" uid="uid://bpr8syyk7exf1" path="res://scenes/quests/story_quests/gazzart/1_game_dungeon/stealth_components/celda.png" id="4_i2wy3"]
@@ -35,7 +35,7 @@
 [ext_resource type="Resource" uid="uid://ba0hdiay4vrkt" path="res://scenes/quests/story_quests/gazzart/2_game_castle/combat_components/gazzart_puerta_condicion.dialogue" id="32_i2wy3"]
 [ext_resource type="PackedScene" uid="uid://cfcgrfvtn04yp" path="res://scenes/ui_elements/hud/hud.tscn" id="32_qy0id"]
 [ext_resource type="AudioStream" uid="uid://duicnvfyiqw74" path="res://scenes/quests/story_quests/gazzart/1_game_dungeon/stealth_components/audio/gazzart_minigame_1.mp3" id="33_2jpmm"]
-[ext_resource type="PackedScene" uid="uid://lgu7aeqa7o3r" path="res://scenes/game_elements/props/door/door.tscn" id="34_3fadq"]
+[ext_resource type="PackedScene" uid="uid://lgu7aeqa7o3r" path="res://scenes/game_elements/props/door/vertical_door.tscn" id="34_3fadq"]
 [ext_resource type="Texture2D" uid="uid://cmh6yyjr0h1by" path="res://scenes/quests/story_quests/gazzart/1_game_dungeon/stealth_components/antorcha_frente.png" id="37_mg7op"]
 [ext_resource type="Texture2D" uid="uid://bkt30vudiwm7" path="res://scenes/quests/story_quests/gazzart/1_game_dungeon/stealth_components/Antorcha_costadot.png" id="38_aoxrx"]
 [ext_resource type="Texture2D" uid="uid://baeqq82ancfd" path="res://scenes/quests/story_quests/gazzart/1_game_dungeon/stealth_components/Antorcha_costado_L.png" id="39_5vsew"]

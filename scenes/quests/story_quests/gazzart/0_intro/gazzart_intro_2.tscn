@@ -1,6 +1,6 @@
-[gd_scene load_steps=63 format=4 uid="uid://c2pajw8jvvcl5"]
+[gd_scene format=4 uid="uid://c2pajw8jvvcl5"]
 
-[ext_resource type="TileSet" uid="uid://07fq3rspk8ia" path="res://scenes/tileset.tres" id="1_6kxs1"]
+[ext_resource type="TileSet" uid="uid://ux2sril2fojw" path="res://scenes/quests/story_quests/gazzart/tileset.tres" id="1_6kxs1"]
 [ext_resource type="PackedScene" uid="uid://bp20cjimwi8l0" path="res://scenes/game_elements/props/buildings/house/house_2.tscn" id="2_mnkkh"]
 [ext_resource type="Texture2D" uid="uid://ddxakjtgamrjj" path="res://assets/third_party/tiny-swords/Resources/Resources/W_Idle.png" id="2_pb8kl"]
 [ext_resource type="PackedScene" uid="uid://crqjcicx0vdu" path="res://scenes/game_elements/props/decoration/bush/bush.tscn" id="2_qb4pc"]
