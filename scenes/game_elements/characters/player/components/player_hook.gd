@@ -11,8 +11,13 @@ extends Node2D
 ## [br][br]
 ## This is a piece of the grappling hook mechanic.
 ## [br][br]
-## It should be in group [b]hook_listener[/b] so functions [method hooked],
+## It listens to the signals of its [member hook_control], and of the control of
+## each connection that the string goes through, so [method hooked],
 ## [method hit_wall] and [method hit_air] are called.
+## [br][br]
+## It can also be used non-interactively, like [PlayerRepel]: set
+## [member player_controlled] to false, then call [method aim_at] and
+## [method throw_once].
 
 ## Emitted when the string is thrown from the primary control.
 signal string_thrown
@@ -30,11 +35,17 @@ signal aiming_changed(is_aiming: bool)
 @export var character: CharacterBody2D:
 	set = _set_character
 
+## If false, the grappling hook ignores the input, and it's controlled by calling
+## [method aim_at] and [method throw_once].
+@export var player_controlled: bool = true:
+	set = _set_player_controlled
+
 ## How far can the initial throw reach.
 @export_range(0.0, 500.0, 1.0, "or_greater") var string_throw_length: float = 200.0:
 	set(new_val):
 		string_throw_length = new_val
-		hook_control.string_length = string_throw_length
+		if is_node_ready():
+			hook_control.string_length = string_throw_length
 
 ## The velocity of both the character and the thing being pulled, while pulling.
 @export_range(0.0, 5000.0, 1.0, "or_greater", "or_less") var pull_velocity: float = 1000.0
@@ -58,6 +69,14 @@ signal aiming_changed(is_aiming: bool)
 ## [br][br]
 ## While returning, the string will be removed when this length is reached.
 @export_range(0.0, 500.0, 1.0, "or_greater") var string_air_min_length: float = 10.0
+
+## How much faster than the character the string comes back, at least, when thrown
+## to the air or to a wall.
+## [br][br]
+## The string comes back quickly at first, and slows down as it gets shorter. This
+## keeps it from slowing down below the speed of the character, so it reaches
+## [member string_air_min_length] even while the character walks or runs away.
+@export_range(0, 1000, 10, "or_greater", "suffix:px/s") var string_return_min_speed: float = 300.0
 
 ## Repeatable texture to dress the line. It should wrap horizontally.
 @export var hook_string_texture: Texture2D = preload("uid://q3c2qavtccvu")
@@ -97,8 +116,10 @@ var hook_string: Line2D
 ## This can be used to pan or zoom the camera to frame the ending of the grappling hook.
 @onready var hook_ending: Marker2D = $HookEnding
 
-## A [PhantomCamera2D] at the tip of the string.
-@onready var phantom_camera_2d: PhantomCamera2D = %PhantomCamera2D
+## A [Camera2D] at the tip of the string, switched to while the string is hooked to a
+## connection. Its drag margins keep the camera still until the tip gets close to the
+## edges of the screen.
+@onready var hook_camera: Camera2D = %HookCamera
 
 ## Plays a sound effect when the string is thrown.
 @onready var throw_audio_player: AudioStreamPlayer2D = %ThrowAudioPlayer
@@ -125,6 +146,17 @@ func _set_character(new_character: CharacterBody2D) -> void:
 	update_configuration_warnings()
 
 
+func _set_player_controlled(new_value: bool) -> void:
+	player_controlled = new_value
+	if not is_node_ready():
+		return
+	hook_control.player_controlled = player_controlled
+	for area: HookableArea in areas_hooked:
+		if is_instance_valid(area) and area.hook_control:
+			if area.hook_control.hooked.is_connected(hooked):
+				area.hook_control.player_controlled = player_controlled
+
+
 func _on_player_mode_changed(mode: Player.Mode) -> void:
 	if mode == Player.Mode.DEFEATED:
 		if hook_string:
@@ -140,6 +172,55 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func _ready() -> void:
 	hook_control.string_length = string_throw_length
+	_listen_to(hook_control)
+
+
+## Handle the throws from [param control]: the control of this node, or the
+## control of a connection that the string goes through.
+func _listen_to(control: HookControl) -> void:
+	if control.hooked.is_connected(hooked):
+		return
+	control.player_controlled = player_controlled
+	control.hooked.connect(hooked)
+	control.hit_wall.connect(hit_wall)
+	control.hit_air.connect(hit_air)
+
+
+## Stop handling the throws from the control of a connection, once the string
+## is removed.
+func _stop_listening_to(control: HookControl) -> void:
+	if control == hook_control or not control.hooked.is_connected(hooked):
+		return
+	control.hooked.disconnect(hooked)
+	control.hit_wall.disconnect(hit_wall)
+	control.hit_air.disconnect(hit_air)
+	# The connection may be used later by another grappling hook, which sets it
+	# again. Leave it as a control is by default.
+	control.player_controlled = true
+
+
+## The control that aims the next throw: the control of the last connection that
+## the string goes through, if it's aiming, or [member hook_control].
+func get_aiming_control() -> HookControl:
+	for i in range(areas_hooked.size() - 1, -1, -1):
+		var area := areas_hooked[i]
+		if is_instance_valid(area) and area.hook_control:
+			if area.hook_control.state == HookControl.State.AIMING:
+				return area.hook_control
+	return hook_control
+
+
+## Aim the next throw towards [param target], in global coordinates. See
+## [method get_aiming_control].
+func aim_at(target: Vector2) -> void:
+	get_aiming_control().aim_at(target)
+
+
+## Throw once in the direction aimed, from the control returned by
+## [method get_aiming_control]. Returns false without throwing if it isn't
+## aiming, for example because a string thrown from it is still out.
+func throw_once() -> bool:
+	return get_aiming_control().throw_once()
 
 
 func _new_hook_string() -> Line2D:
@@ -156,24 +237,23 @@ func _new_hook_string() -> Line2D:
 	return new_hook_string
 
 
-## Called when the area was hooked.
-## [br][br]
-## Part of group hook_listener.
+## Called when the area was hooked. See [signal HookControl.hooked].
 func hooked(_new_hooked_to: HookableArea, is_loop: bool) -> void:
 	var p: Vector2 = _new_hooked_to.get_anchor_position()
 	if not hook_string:
 		hook_string = _new_hook_string()
 	hook_string.add_point(p, 0)
-	CameraUtilities.copy_current_camera_limits(phantom_camera_2d)
-	phantom_camera_2d.priority = 20
 	hook_ending.global_position = p
 	throw_audio_player.play()
 	hooked_audio_player.play()
 	areas_hooked.append(_new_hooked_to)
 	if not _new_hooked_to.hook_control:
-		# The area hooked doesn't have a control to aim from it, so start pulling:
+		# The area hooked doesn't have a control to aim from it, so start pulling.
+		# The camera keeps following the character, who is pulled towards the area:
 		pull_string()
-	elif is_loop:
+		return
+	_switch_to_hook_camera()
+	if is_loop:
 		# Play a blink animation and then remove the string:
 		var tween: Tween = create_tween()
 		tween.tween_property(hook_string, "modulate:a", 0.0, 0.1).set_trans(
@@ -187,13 +267,24 @@ func hooked(_new_hooked_to: HookableArea, is_loop: bool) -> void:
 		await tween.finished
 		remove_string()
 	else:
-		# Start aiming:
+		# Start aiming from the connection, so handle its throws too:
+		_listen_to(_new_hooked_to.hook_control)
 		aiming_changed.emit(true)
 
 
-## Called when a throw has hit a wall.
-## [br][br]
-## Part of group hook_listener.
+## Switch to [member hook_camera], with the limits and zoom of the camera on the screen,
+## so the view doesn't go out of the level or zoom in or out.
+func _switch_to_hook_camera() -> void:
+	var active_camera := CameraSwitcher.get_active_camera()
+	if active_camera and active_camera != hook_camera:
+		hook_camera.limit_enabled = active_camera.limit_enabled
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			hook_camera.set_limit(side, active_camera.get_limit(side))
+		hook_camera.zoom = active_camera.zoom
+	CameraSwitcher.switch_to(hook_camera)
+
+
+## Called when a throw has hit a wall. See [signal HookControl.hit_wall].
 func hit_wall(wall_point: Vector2) -> void:
 	if not hook_string:
 		hook_string = _new_hook_string()
@@ -203,9 +294,7 @@ func hit_wall(wall_point: Vector2) -> void:
 	hit_wall_audio_player.play()
 
 
-## Called when a throw has hit the air.
-## [br][br]
-## Part of group hook_listener.
+## Called when a throw has hit the air. See [signal HookControl.hit_air].
 func hit_air(air_point: Vector2) -> void:
 	if not hook_string:
 		hook_string = _new_hook_string()
@@ -228,6 +317,7 @@ func remove_string() -> void:
 		if area.hook_control:
 			area.hook_control.release()
 			area.hook_control.state = HookControl.State.DISABLED
+			_stop_listening_to(area.hook_control)
 	areas_hooked.clear()
 
 	aiming_changed.emit(false)
@@ -240,7 +330,7 @@ func remove_string() -> void:
 	hook_control.release()
 	hook_control.state = HookControl.State.AIMING
 
-	phantom_camera_2d.priority = 0
+	CameraSwitcher.switch_back(hook_camera)
 	hook_ending.global_position = global_position
 
 
@@ -278,7 +368,7 @@ func pull_string() -> void:
 	if character.has_method("take_control"):
 		character.take_control(self)
 	character.set_collision_mask_value(Enums.CollisionLayers.NON_WALKABLE_FLOOR, false)
-	phantom_camera_2d.priority = 0
+	CameraSwitcher.switch_back(hook_camera)
 
 	# If the entity has a got_pulled handler, call it and connect to the pull_released signal
 	# of the HookableArea. The entity is responsible to call it.
@@ -346,10 +436,16 @@ func _process_hook_string(delta: float) -> void:
 
 	else:
 		# Not hooked, so a throw that hit air or wall.
-		# Progressively shorten the line.
+		# Progressively shorten the line: quickly at first, and never slower than
+		# the character moves plus string_return_min_speed.
+		var tip := hook_string.points[0]
+		var return_speed := maxf(
+			10.0 * tip.distance_to(hook_string.points[1]),
+			character.velocity.length() + string_return_min_speed,
+		)
 		hook_string.set_point_position(
 			0,
-			hook_string.points[0].lerp(hook_string.points[1], 10.0 * delta),
+			tip.move_toward(hook_string.points[1], return_speed * delta),
 		)
 		# Remove the string when the line is short enough.
 		if (

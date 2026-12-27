@@ -15,14 +15,14 @@
 [ext_resource type="TileSet" uid="uid://bdc7ucso7bx0s" path="res://tiles/shadows.tres" id="7_ms350"]
 [ext_resource type="SpriteFrames" uid="uid://dtoylirwywk0j" path="res://scenes/game_elements/characters/components/sprite_frames/storyweaver_blue.tres" id="7_te0v3"]
 [ext_resource type="PackedScene" uid="uid://fuhl3l6gxq5k" path="res://scenes/game_elements/props/collectible_item/collectible_item.tscn" id="8_hyj3v"]
-[ext_resource type="SpriteFrames" uid="uid://3ujiuhj7wpm2" path="res://scenes/game_elements/characters/enemies/throwing_enemy/components/ink_drinker_frames_red.tres" id="8_k5uk8"]
+[ext_resource type="SpriteFrames" uid="uid://3ujiuhj7wpm2" path="res://scenes/game_elements/characters/enemies/throwing_enemy/components/inkdrinker_frames_red.tres" id="8_k5uk8"]
 [ext_resource type="TileSet" uid="uid://b778cuoftt88r" path="res://tiles/elevation_2.tres" id="9_7ypla"]
-[ext_resource type="SpriteFrames" uid="uid://dxbt7cgoq3dg5" path="res://scenes/game_elements/characters/enemies/throwing_enemy/components/ink_drinker_frames_blue.tres" id="9_te0v3"]
+[ext_resource type="SpriteFrames" uid="uid://dxbt7cgoq3dg5" path="res://scenes/game_elements/characters/enemies/throwing_enemy/components/inkdrinker_frames_blue.tres" id="9_te0v3"]
 [ext_resource type="AudioStream" uid="uid://qf2d38rabx8o" path="res://assets/third_party/sounds/characters/enemies/throwing_enemy/Wings.ogg" id="10_uyhkg"]
 [ext_resource type="AudioStream" uid="uid://bbnj2fog3rdy8" path="res://assets/first_party/sounds/throwing_enemy/Spray.wav" id="11_7kldn"]
 [ext_resource type="PackedScene" uid="uid://c5jedlvvnnbi0" path="res://scenes/game_elements/props/projectile/ink_blob_projectile.tscn" id="12_ms350"]
 [ext_resource type="Resource" uid="uid://cchnv5pn6fa8e" path="res://scenes/globals/game_state/inventory/imagination.tres" id="21_2anko"]
-[ext_resource type="PackedScene" uid="uid://dgrrudegturnw" path="res://scenes/game_elements/characters/npcs/townie.tscn" id="23_2anko"]
+[ext_resource type="PackedScene" uid="uid://dgrrudegturnw" path="res://scenes/game_elements/characters/npcs/threadling.tscn" id="23_2anko"]
 [ext_resource type="Script" uid="uid://edcifob4jc4s" path="res://scenes/game_logic/talk_behavior.gd" id="24_7ypla"]
 [ext_resource type="Resource" uid="uid://cm0wl5emmorln" path="res://scenes/quests/lore_quests/quest_001/2_ink_combat/components/dialogues/ink_helper.dialogue" id="25_tlsag"]
 [ext_resource type="Script" uid="uid://du8wfijr35r35" path="res://scenes/game_elements/props/interact_area/interact_area.gd" id="26_2g1un"]
@@ -121,7 +121,7 @@ sprite_frames = ExtResource("7_te0v3")
 [node name="ThrowingEnemy" parent="OnTheGround" unique_id=154679853 instance=ExtResource("6_te0v3")]
 position = Vector2(110, 477)
 scale = Vector2(-1, 1)
-throwing_period = 3.0
+throwing_period = 10.0
 autostart = true
 sprite_frames = ExtResource("8_k5uk8")
 idle_sound_stream = ExtResource("10_uyhkg")
@@ -135,7 +135,7 @@ walking_speed = 20.0
 
 [node name="ThrowingEnemy2" parent="OnTheGround" unique_id=673773161 instance=ExtResource("6_te0v3")]
 position = Vector2(1116, 493)
-throwing_period = 3.0
+throwing_period = 10.0
 odd_shoot = true
 autostart = true
 sprite_frames = ExtResource("9_te0v3")

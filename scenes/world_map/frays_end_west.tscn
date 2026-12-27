@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://iu2q66clupc6" path="res://scenes/game_elements/characters/player/player.tscn" id="3_7dntp"]
 [ext_resource type="Script" uid="uid://k6j0kcn8lb1d" path="res://scenes/ui_elements/zone_activation/zone_activation.gd" id="3_v5vj4"]
 [ext_resource type="SpriteFrames" uid="uid://dtoylirwywk0j" path="res://scenes/game_elements/characters/components/sprite_frames/storyweaver_blue.tres" id="4_ltemt"]
-[ext_resource type="PackedScene" uid="uid://dgrrudegturnw" path="res://scenes/game_elements/characters/npcs/townie.tscn" id="5_wf3xu"]
+[ext_resource type="PackedScene" uid="uid://dgrrudegturnw" path="res://scenes/game_elements/characters/npcs/threadling.tscn" id="5_wf3xu"]
 [ext_resource type="PackedScene" uid="uid://covsdqqsd6rsy" path="res://scenes/game_elements/props/sign/sign.tscn" id="6_eitnf"]
 [ext_resource type="TileSet" uid="uid://41pk6xbhypue" path="res://tiles/fence.tres" id="7_2x7c2"]
 [ext_resource type="PackedScene" uid="uid://crqjcicx0vdu" path="res://scenes/game_elements/props/decoration/bush/bush.tscn" id="7_feqgw"]
@@ -20,17 +20,17 @@
 [ext_resource type="SpriteFrames" uid="uid://d36eq8tqdaxdy" path="res://scenes/game_elements/props/tree/components/tree_spriteframes_green.tres" id="10_wps5n"]
 [ext_resource type="PackedScene" uid="uid://lfvn4u30s4yf" path="res://scenes/game_elements/props/buildings/house/house_1.tscn" id="11_2x7c2"]
 [ext_resource type="Script" uid="uid://edcifob4jc4s" path="res://scenes/game_logic/talk_behavior.gd" id="11_ovokv"]
-[ext_resource type="Texture2D" uid="uid://cvm2x4fhekowd" path="res://scenes/game_elements/props/buildings/house/components/House_Wool_Blue_03.png" id="12_feqgw"]
+[ext_resource type="Texture2D" uid="uid://cvm2x4fhekowd" path="res://scenes/game_elements/props/buildings/house/components/wool_house_whole_3_blue.png" id="12_feqgw"]
 [ext_resource type="Resource" uid="uid://dx773k0ovb35j" path="res://scenes/world_map/components/oscar.dialogue" id="12_otyi0"]
 [ext_resource type="PackedScene" uid="uid://daqd67aro1o1m" path="res://scenes/game_elements/fx/time_and_weather/time_and_weather.tscn" id="13_ltemt"]
 [ext_resource type="Script" uid="uid://du8wfijr35r35" path="res://scenes/game_elements/props/interact_area/interact_area.gd" id="13_otyi0"]
-[ext_resource type="Texture2D" uid="uid://d2kjk3oiu5o6o" path="res://scenes/game_elements/props/buildings/house/components/House_Wool_Blue_02.png" id="13_qm4wv"]
+[ext_resource type="Texture2D" uid="uid://d2kjk3oiu5o6o" path="res://scenes/game_elements/props/buildings/house/components/wool_house_whole_2_blue.png" id="13_qm4wv"]
 [ext_resource type="Resource" uid="uid://d4kkr5cifitfm" path="res://scenes/world_map/components/sigurd.dialogue" id="14_otyi0"]
 [ext_resource type="PackedScene" uid="uid://bcy28nucscyep" path="res://scenes/game_elements/props/teleporter/quest_teleporter.tscn" id="17_kxo1k"]
 [ext_resource type="Resource" uid="uid://cgr54yigkbxp3" path="res://scenes/quests/lore_quests/quest_004/quest.tres" id="18_k2nu1"]
 [ext_resource type="SpriteFrames" uid="uid://7yx2vrxg6ytx" path="res://scenes/game_elements/props/decoration/bush/components/bush_spriteframes_blue_large.tres" id="22_y5day"]
 [ext_resource type="SpriteFrames" uid="uid://c4da2w5tt3u7j" path="res://scenes/game_elements/props/decoration/bush/components/bush_spriteframes_blue_small.tres" id="23_5eaun"]
-[ext_resource type="PackedScene" uid="uid://c4vbokn408f2c" path="res://scenes/game_elements/props/decoration/sheep/sheep.tscn" id="23_8o6qx"]
+[ext_resource type="PackedScene" uid="uid://c4vbokn408f2c" path="res://scenes/game_elements/props/decoration/bobblebleat/bobblebleat.tscn" id="23_8o6qx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kxo1k"]
 size = Vector2(52, 61)
@@ -269,10 +269,6 @@ polygon = PackedVector2Array(1192, -36, 1192, -542, -688, -554, -701, 511, 99, 4
 [node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="OnTheGround/Forest" unique_id=1574986777]
 position = Vector2(-3, 0)
 polygon = PackedVector2Array(-689, 634, -688, 763, 83, 772, -143.73969, 629.2645)
-
-[node name="CollisionPolygon2D3" type="CollisionPolygon2D" parent="OnTheGround/Forest" unique_id=1635918997]
-position = Vector2(-16, 492)
-polygon = PackedVector2Array(114, -10, 89, 271, -146, 131, -42, -5)
 
 [node name="Tree2" parent="OnTheGround/Forest" unique_id=1938107775 instance=ExtResource("8_wf3xu")]
 position = Vector2(63.55966, 373.05328)
@@ -1412,115 +1408,29 @@ position = Vector2(-687.12573, -241.89369)
 scale = Vector2(0.9058032, 0.91305906)
 sprite_frames = ExtResource("9_htidp")
 
+[node name="Tree17" parent="OnTheGround/Forest" unique_id=1283098914 instance=ExtResource("8_wf3xu")]
+position = Vector2(177.71082, 376.40372)
+scale = Vector2(0.8049863, 0.8435616)
+sprite_frames = ExtResource("9_htidp")
+
 [node name="Tree86" parent="OnTheGround/Forest" unique_id=2147367693 instance=ExtResource("8_wf3xu")]
 position = Vector2(-382, 481)
 scale = Vector2(0.90620834, 0.99545646)
 
-[node name="Tree17" parent="OnTheGround/Forest" unique_id=1283098914 instance=ExtResource("8_wf3xu")]
-position = Vector2(132.00002, 382.00003)
-scale = Vector2(0.8049863, 0.8435616)
-sprite_frames = ExtResource("9_htidp")
-
-[node name="Tree" parent="OnTheGround/Forest" unique_id=1683402409 instance=ExtResource("8_wf3xu")]
-position = Vector2(-60.688885, 682.00415)
-scale = Vector2(0.9300903, 0.90814424)
-
-[node name="Tree10" parent="OnTheGround/Forest" unique_id=1532740886 instance=ExtResource("8_wf3xu")]
-position = Vector2(-200.38191, 93.39206)
-scale = Vector2(1.2251343, 1.1623343)
-sprite_frames = ExtResource("9_htidp")
-
-[node name="Tree12" parent="OnTheGround/Forest" unique_id=357078641 instance=ExtResource("8_wf3xu")]
-position = Vector2(30.764355, 508.44052)
-scale = Vector2(1.0333854, 1.0512271)
-
-[node name="Tree15" parent="OnTheGround/Forest" unique_id=1130577287 instance=ExtResource("8_wf3xu")]
-position = Vector2(138.1533, -391.07986)
-scale = Vector2(1.0698614, 1.0792332)
-
-[node name="Tree18" parent="OnTheGround/Forest" unique_id=588372914 instance=ExtResource("8_wf3xu")]
-position = Vector2(-556.92566, 638.0437)
-scale = Vector2(1.0630723, 0.9955178)
-sprite_frames = ExtResource("9_htidp")
-
-[node name="Tree19" parent="OnTheGround/Forest" unique_id=508933327 instance=ExtResource("8_wf3xu")]
-position = Vector2(-631.97284, 633.7708)
-scale = Vector2(0.96057844, 1.0569829)
-
-[node name="Tree24" parent="OnTheGround/Forest" unique_id=585689894 instance=ExtResource("8_wf3xu")]
-position = Vector2(-173.99222, 660.4841)
-scale = Vector2(1.0375023, 0.97924274)
-sprite_frames = ExtResource("9_htidp")
-
-[node name="Tree29" parent="OnTheGround/Forest" unique_id=895840538 instance=ExtResource("8_wf3xu")]
-position = Vector2(-695.9543, 377.9858)
-scale = Vector2(0.97321385, 1.0702888)
-
-[node name="Tree34" parent="OnTheGround/Forest" unique_id=1890505178 instance=ExtResource("8_wf3xu")]
-position = Vector2(-392.24765, 644.24194)
-scale = Vector2(0.87604296, 0.8521581)
-
-[node name="Tree36" parent="OnTheGround/Forest" unique_id=1157133787 instance=ExtResource("8_wf3xu")]
-position = Vector2(79.403336, 563.39935)
-scale = Vector2(0.99165064, 1.0301746)
-
-[node name="Tree56" parent="OnTheGround/Forest" unique_id=685839064 instance=ExtResource("8_wf3xu")]
-position = Vector2(273.14917, 161.19019)
-scale = Vector2(1.1390713, 1.118204)
-
-[node name="Tree58" parent="OnTheGround/Forest" unique_id=41320667 instance=ExtResource("8_wf3xu")]
-position = Vector2(-84.64841, 534.6313)
-scale = Vector2(0.8662694, 0.93430126)
-
-[node name="Tree71" parent="OnTheGround/Forest" unique_id=249064879 instance=ExtResource("8_wf3xu")]
-position = Vector2(-3.7668533, 630.3682)
-scale = Vector2(1.0145361, 1.0260023)
-sprite_frames = ExtResource("9_htidp")
-
-[node name="Tree123" parent="OnTheGround/Forest" unique_id=1372247867 instance=ExtResource("8_wf3xu")]
-position = Vector2(52.865604, 719.8561)
-scale = Vector2(1.0073766, 0.9465388)
-
-[node name="Tree133" parent="OnTheGround/Forest" unique_id=1843935078 instance=ExtResource("8_wf3xu")]
-position = Vector2(73.35493, 648.7073)
-scale = Vector2(0.9427209, 0.9976836)
-
-[node name="Tree138" parent="OnTheGround/Forest" unique_id=1683277140 instance=ExtResource("8_wf3xu")]
-position = Vector2(104.54234, -130.09178)
-scale = Vector2(0.98310393, 1.0831232)
-
-[node name="Tree141" parent="OnTheGround/Forest" unique_id=821381252 instance=ExtResource("8_wf3xu")]
-position = Vector2(-112.33031, 635.3039)
-scale = Vector2(1.0756655, 1.1762322)
-sprite_frames = ExtResource("9_htidp")
-
-[node name="Tree148" parent="OnTheGround/Forest" unique_id=873419265 instance=ExtResource("8_wf3xu")]
-position = Vector2(-684.6839, 74.771324)
-scale = Vector2(1.2027239, 1.1497183)
-
-[node name="Tree169" parent="OnTheGround/Forest" unique_id=691820336 instance=ExtResource("8_wf3xu")]
-position = Vector2(-544.7742, -120.68199)
-scale = Vector2(0.7727624, 0.81734705)
-sprite_frames = ExtResource("9_htidp")
-
-[node name="Tree277" parent="OnTheGround/Forest" unique_id=1511304052 instance=ExtResource("8_wf3xu")]
-position = Vector2(-688.18085, -366.3404)
-scale = Vector2(0.9878518, 1.0738773)
-
 [node name="Fauna" type="Node2D" parent="OnTheGround" unique_id=785049589]
 y_sort_enabled = true
 
-[node name="Sheep" parent="OnTheGround/Fauna" unique_id=398073521 instance=ExtResource("23_8o6qx")]
+[node name="BobbleBleat" parent="OnTheGround/Fauna" unique_id=398073521 instance=ExtResource("23_8o6qx")]
 position = Vector2(803, 107)
 
-[node name="Sheep3" parent="OnTheGround/Fauna" unique_id=1031583292 instance=ExtResource("23_8o6qx")]
+[node name="BobbleBleat3" parent="OnTheGround/Fauna" unique_id=1031583292 instance=ExtResource("23_8o6qx")]
 position = Vector2(707, 681)
 
-[node name="Sheep4" parent="OnTheGround/Fauna" unique_id=338693904 instance=ExtResource("23_8o6qx")]
+[node name="BobbleBleat4" parent="OnTheGround/Fauna" unique_id=338693904 instance=ExtResource("23_8o6qx")]
 position = Vector2(515, 729)
 scale = Vector2(-1, 1)
 
-[node name="Sheep2" parent="OnTheGround/Fauna" unique_id=30495692 instance=ExtResource("23_8o6qx")]
+[node name="BobbleBleat2" parent="OnTheGround/Fauna" unique_id=30495692 instance=ExtResource("23_8o6qx")]
 position = Vector2(1064, 368)
 scale = Vector2(-1, 1)
 
